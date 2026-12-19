@@ -64,7 +64,7 @@ func (dCli *downloadCli) run(cmd *cobra.Command, args []string) error {
 		hash.NewRemoteHasher(dCli.httpClient),
 		hash.Verifier{},
 		dCli.httpClient,
-		"https://dl.google.com/go/",
+		distURL,
 		dlDir,
 		dCli.forceDownload,
 	)
