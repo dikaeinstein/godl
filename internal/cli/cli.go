@@ -113,7 +113,8 @@ Use "{{.CommandPath}} help [command]" or "{{.CommandPath}} [command] --help" for
 		text.Bold("INHERITED FLAGS"), text.Bold("ADDITIONAL HELP TOPICS"))
 }
 
-const distURL = "https://storage.googleapis.com/golang/"
+// prev URL: "https://storage.googleapis.com/golang/"
+const distURL = "https://dl.google.com/go/"
 
 func Run(info app.BuildInfo) int {
 	godl := newRootCmd()
