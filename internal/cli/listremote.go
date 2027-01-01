@@ -13,6 +13,11 @@ import (
 	"github.com/dikaeinstein/godl/pkg/text"
 )
 
+const (
+	flagSortDirection string = "sortDirection"
+	flagTimeout       string = "timeout"
+)
+
 // newListRemoteCmd returns the list-remote command
 func newListRemoteCmd(client *http.Client) *cobra.Command {
 	lsRemoteCli := &lsRemoteCli{httpClient: client}
@@ -31,7 +36,14 @@ func newListRemoteCmd(client *http.Client) *cobra.Command {
 		RunE:    lsRemoteCli.run,
 	}
 
-	setupLsRemoteCliFlags(lsRemoteCmd)
+	setupLsRemoteFlags(lsRemoteCmd)
+
+	if err := lsRemoteCmd.RegisterFlagCompletionFunc(
+		flagSortDirection,
+		flagCompletionFunc(version.SortAsc, version.SortDesc),
+	); err != nil {
+		panic(err)
+	}
 
 	return lsRemoteCmd
 }
@@ -51,8 +63,8 @@ func (c *lsRemoteCli) setupConfig(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	c.timeout = viper.GetDuration("timeout")
-	c.sortDirection = viper.GetString("sortDirection")
+	c.timeout = viper.GetDuration(flagTimeout)
+	c.sortDirection = viper.GetString(flagSortDirection)
 
 	return nil
 }
@@ -63,11 +75,11 @@ func (c *lsRemoteCli) run(cmd *cobra.Command, args []string) error {
 	return lsRemote.Run(cmd.Context(), c.sortDirection)
 }
 
-func setupLsRemoteCliFlags(cmd *cobra.Command) {
+func setupLsRemoteFlags(cmd *cobra.Command) {
 	const defaultTimeout = 60 * time.Second
 	cmd.Flags().DurationP(
-		"timeout", "t", defaultTimeout, "Set the download timeout.")
-	cmd.Flags().StringP("sortDirection", "s", version.SortAsc,
+		flagTimeout, "t", defaultTimeout, "Set the download timeout.")
+	cmd.Flags().StringP(flagSortDirection, "s", version.SortAsc,
 		"Specify the sort direction of the output of `list-remote`. "+
 			"It sorts in ascending order by default.")
 }
