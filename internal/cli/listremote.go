@@ -16,6 +16,7 @@ import (
 const (
 	flagSortDirection string = "sortDirection"
 	flagTimeout       string = "timeout"
+	flagLimit         string = "limit"
 )
 
 // newListRemoteCmd returns the list-remote command
@@ -31,6 +32,7 @@ func newListRemoteCmd(client *http.Client) *cobra.Command {
 			$ ls-remote -s asc or ls-remote -s=asc
 			$ ls-remote -s desc or ls-remote -s=desc
 			$ ls-remote -t 15s or ls-remote --timeout=15s
+			$ ls-remote -l 10 or ls-remote --limit=10
 		`), "  "),
 		PreRunE: lsRemoteCli.setupConfig,
 		RunE:    lsRemoteCli.run,
@@ -51,6 +53,7 @@ func newListRemoteCmd(client *http.Client) *cobra.Command {
 type lsRemoteConfig struct {
 	sortDirection string
 	timeout       time.Duration
+	limit         int
 }
 
 type lsRemoteCli struct {
@@ -65,14 +68,15 @@ func (c *lsRemoteCli) setupConfig(cmd *cobra.Command, args []string) error {
 
 	c.timeout = viper.GetDuration(flagTimeout)
 	c.sortDirection = viper.GetString(flagSortDirection)
+	c.limit = viper.GetInt(flagLimit)
 
 	return nil
 }
 
 func (c *lsRemoteCli) run(cmd *cobra.Command, args []string) error {
-	lsRemote := app.ListRemote{Client: c.httpClient, Timeout: c.timeout}
+	lsRemote := app.NewListRemote(c.httpClient, c.timeout, cmd.OutOrStdout())
 
-	return lsRemote.Run(cmd.Context(), c.sortDirection)
+	return lsRemote.Run(cmd.Context(), c.sortDirection, c.limit)
 }
 
 func setupLsRemoteFlags(cmd *cobra.Command) {
@@ -82,4 +86,7 @@ func setupLsRemoteFlags(cmd *cobra.Command) {
 	cmd.Flags().StringP(flagSortDirection, "s", version.SortAsc,
 		"Specify the sort direction of the output of `list-remote`. "+
 			"It sorts in ascending order by default.")
+	cmd.Flags().IntP(flagLimit, "l", 0,
+		"Limit the number of versions displayed. "+
+			"By default, all versions are displayed.")
 }

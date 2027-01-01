@@ -12,6 +12,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/stretchr/testify/require"
+
 	"github.com/dikaeinstein/godl/internal/version"
 	"github.com/dikaeinstein/godl/test"
 )
@@ -19,9 +21,7 @@ import (
 func TestListRemoteVersions(t *testing.T) {
 	testClient := test.NewTestClient(test.RoundTripFunc(func(req *http.Request) *http.Response {
 		f, err := os.Open(path.Join("..", "..", "test", "testdata", "go_releases.json"))
-		if err != nil {
-			panic(err)
-		}
+		require.NoError(t, err)
 
 		return &http.Response{
 			StatusCode: http.StatusOK,
@@ -56,13 +56,15 @@ func TestListRemoteVersions(t *testing.T) {
 		tC := testCases[i]
 
 		t.Run(tC.name, func(t *testing.T) {
-			lsRemote := ListRemote{tC.client, 2 * time.Second}
-			err := lsRemote.Run(context.Background(), version.SortAsc)
-			if err != nil {
-				if err.Error() != tC.want.Error() {
-					t.Errorf("got: %v, want: %v", err, tC.want)
-				}
+			output := new(bytes.Buffer)
+			lsRemote := ListRemote{tC.client, 2 * time.Second, output}
+
+			if err := lsRemote.Run(context.Background(), version.SortAsc, 0); err != nil {
+				require.Equal(t, tC.want.Error(), err.Error())
+				return
 			}
+
+			require.NotEmpty(t, output.String())
 		})
 	}
 }

@@ -16,6 +16,7 @@ package app
 
 import (
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"sort"
@@ -28,9 +29,16 @@ import (
 )
 
 // List lists the downloaded go versions
-type List struct{}
+type List struct {
+	out io.Writer
+}
 
-func (l List) Run(downloadDir, sortDirection string) error {
+// NewList returns a new instance of List
+func NewList(out io.Writer) *List {
+	return &List{out: out}
+}
+
+func (l List) Run(downloadDir, sortDirection string, limit int) error {
 	// Create download directory and its parent
 	godlutil.Must(os.MkdirAll(downloadDir, os.ModePerm))
 
@@ -45,8 +53,16 @@ func (l List) Run(downloadDir, sortDirection string) error {
 		return version.CompareVersions(versions[i], versions[j], sortDirection)
 	})
 
+	// Apply limit if specified
+	if limit > 0 && len(versions) > limit {
+		versions = versions[:limit]
+	}
+
 	for _, v := range versions {
-		fmt.Println(v.Original())
+		_, err = fmt.Fprintln(l.out, v.Original())
+		if err != nil {
+			return err
+		}
 	}
 
 	return nil
