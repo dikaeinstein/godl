@@ -27,9 +27,16 @@ func newListCmd() *cobra.Command {
 		RunE:    lsCli.run,
 	}
 
-	listCmd.Flags().StringP("sortDirection", "s", version.SortAsc,
+	listCmd.Flags().StringP(flagSortDirection, "s", version.SortAsc,
 		"Specify the sort direction of the output of `list`. "+
 			"It sorts in ascending order by default.")
+
+	if err := listCmd.RegisterFlagCompletionFunc(
+		flagSortDirection,
+		flagCompletionFunc(version.SortAsc, version.SortDesc),
+	); err != nil {
+		panic(err)
+	}
 
 	return listCmd
 }
@@ -43,7 +50,7 @@ func (c *lsCli) setupConfig(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	c.sortDirection = viper.GetString("sortDirection")
+	c.sortDirection = viper.GetString(flagSortDirection)
 
 	return nil
 }

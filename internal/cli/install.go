@@ -69,23 +69,23 @@ func (iCli *installCli) setupConfig(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	iCli.cfg.timeout = viper.GetDuration("timeout")
-	iCli.cfg.forceDownload = viper.GetBool("force")
-	iCli.cfg.os = viper.GetString("os")
-	iCli.cfg.arch = viper.GetString("arch")
+	iCli.cfg.timeout = viper.GetDuration(flagTimeout)
+	iCli.cfg.forceDownload = viper.GetBool(flagForceDownload)
+	iCli.cfg.os = viper.GetString(flagOS)
+	iCli.cfg.arch = viper.GetString(flagArch)
 
 	return nil
 }
 
 func setupInstallCliFlags(cmd *cobra.Command) {
 	const defaultTimeout = 60 * time.Second
-	cmd.Flags().BoolP("force", "f", false,
+	cmd.Flags().BoolP(flagForceDownload, "f", false,
 		"Force download instead of using local version.")
-	cmd.Flags().DurationP("timeout", "t", defaultTimeout,
+	cmd.Flags().DurationP(flagTimeout, "t", defaultTimeout,
 		"Set the download timeout.")
-	cmd.Flags().StringP("os", "o", runtime.GOOS,
+	cmd.Flags().StringP(flagOS, "o", runtime.GOOS,
 		`Set the target OS. One of darwin, freebsd, linux, and so on.
 To view possible combinations of GOOS and GOARCH, run "go tool dist list".`)
-	cmd.Flags().StringP("arch", "a", runtime.GOARCH, `Set the target architecture.
+	cmd.Flags().StringP(flagArch, "a", runtime.GOARCH, `Set the target architecture.
 GOARCH is the running program's architecture target: one of 386, amd64, arm, s390x, and so on.`)
 }

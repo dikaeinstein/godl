@@ -177,3 +177,13 @@ func setupInstallCmd() (*cobra.Command, error) {
 
 	return newInstallCmd(http.DefaultClient, dl, &installer), nil
 }
+
+func flagCompletionFunc(completions ...string) cobra.CompletionFunc {
+	return func(
+		_ *cobra.Command,
+		_ []string,
+		_ string,
+	) ([]string, cobra.ShellCompDirective) {
+		return completions, cobra.ShellCompDirectiveNoFileComp
+	}
+}
