@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"sort"
@@ -27,11 +28,28 @@ type GoRelease struct {
 type ListRemote struct {
 	Client  *http.Client
 	Timeout time.Duration
+	out     io.Writer
+}
+
+func NewListRemote(
+	client *http.Client,
+	timeout time.Duration,
+	out io.Writer,
+) *ListRemote {
+	return &ListRemote{
+		Client:  client,
+		Timeout: timeout,
+		out:     out,
+	}
 }
 
 const goDownloadURL = "https://go.dev/dl/?mode=json&include=all"
 
-func (lsRemote *ListRemote) Run(ctx context.Context, sortDirection string) error {
+func (lsRemote *ListRemote) Run(
+	ctx context.Context,
+	sortDirection string,
+	limit int,
+) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
@@ -64,10 +82,22 @@ func (lsRemote *ListRemote) Run(ctx context.Context, sortDirection string) error
 	})
 
 	cancel()
-	fmt.Println()
+
+	_, err = fmt.Fprintln(lsRemote.out)
+	if err != nil {
+		return err
+	}
+
+	// Apply limit if specified
+	if limit > 0 && len(versions) > limit {
+		versions = versions[:limit]
+	}
 
 	for _, v := range versions {
-		fmt.Println(v.Original())
+		_, err = fmt.Fprintln(lsRemote.out, v.Original())
+		if err != nil {
+			return err
+		}
 	}
 
 	return nil

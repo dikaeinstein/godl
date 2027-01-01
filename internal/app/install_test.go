@@ -74,7 +74,11 @@ func TestInstallRelease(t *testing.T) {
 		tC := testCases[i]
 
 		t.Run(tC.name, func(t *testing.T) {
-			tmpFile, _ := test.CreateTempGoBinaryArchive(t, tC.downloadedVersion, "darwin", "arm64")
+			tmpFile, _ := test.CreateTempGoBinaryArchive(
+				t,
+				tC.downloadedVersion,
+				"darwin", "arm64", "",
+			)
 			t.Cleanup(func() {
 				tmpFile.Close()
 			})

@@ -22,14 +22,13 @@ func newListCmd() *cobra.Command {
 		Example: text.Indent(heredoc.Doc(`
 			$ ls -s asc or ls -s=asc
 			$ ls -s desc or ls -s=desc
+			$ ls -l 10 or ls --limit=10
 		`), "  "),
 		PreRunE: lsCli.setupConfig,
 		RunE:    lsCli.run,
 	}
 
-	listCmd.Flags().StringP(flagSortDirection, "s", version.SortAsc,
-		"Specify the sort direction of the output of `list`. "+
-			"It sorts in ascending order by default.")
+	setupLsFlags(listCmd)
 
 	if err := listCmd.RegisterFlagCompletionFunc(
 		flagSortDirection,
@@ -41,7 +40,10 @@ func newListCmd() *cobra.Command {
 	return listCmd
 }
 
-type lsConfig struct{ sortDirection string }
+type lsConfig struct {
+	sortDirection string
+	limit         int
+}
 
 type lsCli struct{ lsConfig }
 
@@ -51,8 +53,18 @@ func (c *lsCli) setupConfig(cmd *cobra.Command, args []string) error {
 	}
 
 	c.sortDirection = viper.GetString(flagSortDirection)
+	c.limit = viper.GetInt(flagLimit)
 
 	return nil
+}
+
+func setupLsFlags(cmd *cobra.Command) {
+	cmd.Flags().StringP(flagSortDirection, "s", version.SortAsc,
+		"Specify the sort direction of the output of `list`. "+
+			"It sorts in ascending order by default.")
+	cmd.Flags().IntP(flagLimit, "l", 0,
+		"Limit the number of versions displayed. "+
+			"By default, all versions are displayed.")
 }
 
 func (c *lsCli) run(cmd *cobra.Command, args []string) error {
@@ -61,6 +73,6 @@ func (c *lsCli) run(cmd *cobra.Command, args []string) error {
 		return err
 	}
 
-	ls := app.List{}
-	return ls.Run(d, c.sortDirection)
+	ls := app.NewList(cmd.OutOrStdout())
+	return ls.Run(d, c.sortDirection, c.limit)
 }

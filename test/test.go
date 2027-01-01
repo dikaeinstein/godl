@@ -16,10 +16,14 @@ import (
 // CreateTempGoBinaryArchive is test helper function used to create a fake golang binary archive.
 func CreateTempGoBinaryArchive(
 	t *testing.T,
-	archiveVersion, goos, arch string,
+	archiveVersion, goos, arch, dir string,
 ) (tmpArchive *os.File, tmpDir string) {
 	t.Helper()
-	tmpDir = t.TempDir()
+
+	tmpDir = dir
+	if tmpDir == "" {
+		tmpDir = t.TempDir()
+	}
 
 	archiveName := godlutil.ArchiveName(archiveVersion, goos, arch)
 	downloadPath := filepath.Join(tmpDir, archiveName)
